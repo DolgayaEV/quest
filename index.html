@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Квест: Найди модераторов</title>
+    <style>
+        /* ... все стили как раньше, но я добавлю ссылку на рейтинг в финише ... */
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Courier New', monospace;
+            background: #0d0f14;
+            color: #e0e0e0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .card {
+            background: #1a1e26;
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid #f0b900;
+            max-width: 550px;
+            width: 100%;
+            box-shadow: 0 0 40px rgba(240, 185, 0, 0.15);
+        }
+        .hidden { display: none !important; }
+        .header {
+            color: #f0b900;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 14px;
+            margin-bottom: 5px;
+            text-align: center;
+        }
+        .step {
+            font-size: 42px;
+            font-weight: bold;
+            color: #fff;
+            text-align: center;
+            margin: 10px 0;
+        }
+        .title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #f0b900;
+            text-align: center;
+            margin-bottom: 5px;
+        }
+        .subtitle {
+            color: #aaa;
+            text-align: center;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 14px;
+            border-radius: 10px;
+            border: none;
+            background: #2a2f3a;
+            color: #fff;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+        input:focus, textarea:focus {
+            outline: 2px solid #f0b900;
+            background: #1f242e;
+        }
+        input::placeholder, textarea::placeholder {
+            color: #666;
+        }
+        button {
+            background: #f0b900;
+            color: #0d0f14;
+            border: none;
+            padding: 16px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 18px;
+            cursor: pointer;
+            transition: 0.3s;
+            width: 100%;
+            margin-top: 5px;
+        }
+        button:hover {
+            background: #ffd43b;
+            transform: scale(1.02);
+        }
+        button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .message {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+        }
+        .error {
+            background: #4a1a1a;
+            color: #ff6b6b;
+            border-left: 4px solid #ff6b6b;
+        }
+        .success {
+            background: #1a3a1a;
+            color: #6bff6b;
+            border-left: 4px solid #6bff6b;
+        }
+        .info {
+            background: #1a2a3a;
+            color: #6bb5ff;
+            border-left: 4px solid #6bb5ff;
+        }
+        .moder-card {
+            background: #2a2f3a;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            border-left: 5px solid #f0b900;
+        }
+        .moder-card h2 {
+            margin: 0 0 8px 0;
+            color: #fff;
+            font-size: 22px;
+        }
+        .moder-card p {
+            margin: 0 0 10px 0;
+            color: #aaa;
+            font-style: italic;
+        }
+        .moder-card img {
+            max-width: 100%;
+            border-radius: 10px;
+            margin-top: 10px;
+            border: 2px solid #f0b900;
+        }
+        .reg-form {
+            background: #2a2f3a;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 10px;
+        }
+        .reg-form label {
+            display: block;
+            color: #aaa;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+        .reg-form .hint {
+            color: #666;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+        .finish-box {
+            text-align: center;
+            padding: 20px 0;
+        }
+        .finish-box h2 {
+            color: #f0b900;
+            font-size: 32px;
+            margin: 0;
+        }
+        .finish-box .big-emoji {
+            font-size: 60px;
+            display: block;
+            margin: 10px 0;
+        }
+        .finish-box p {
+            color: #ccc;
+            font-size: 18px;
+        }
+        .result-form {
+            background: #2a2f3a;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+        .result-form label {
+            display: block;
+            color: #aaa;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+        .result-form .field-row {
+            margin-bottom: 12px;
+        }
+        .result-form .field-row:last-child {
+            margin-bottom: 0;
+        }
+        .form-status {
+            margin-top: 10px;
+            text-align: center;
+            font-weight: bold;
+        }
+        .form-status.success { color: #6bff6b; }
+        .form-status.error { color: #ff6b6b; }
+        .rating-link {
+            display: block;
+            margin-top: 15px;
+            text-align: center;
+            color: #f0b900;
+            text-decoration: underline;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .rating-link:hover {
+            color: #ffd43b;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card" id="app">
+    <!-- РЕГИСТРАЦИЯ -->
+    <div id="registrationBlock">
+        <div class="header">📋 РЕГИСТРАЦИЯ УЧАСТНИКА</div>
+        <div class="title">Квест «Найди модераторов»</div>
+        <div class="subtitle">
+            Тебя ждёт 3 испытания в случайном порядке.<br>
+            Найди каждого модератора, узнай кодовую фразу и введи ответ.<br>
+            <span style="color: #f0b900;">Время пошло с момента регистрации.</span>
+        </div>
+        <div class="reg-form">
+            <form id="registrationForm">
+                <div class="field-row">
+                    <label for="fullName">ФИО участника *</label>
+                    <input type="text" id="fullName" placeholder="Иванов Иван Иванович" required>
+                </div>
+                <div class="field-row" style="margin-top:10px;">
+                    <button type="submit" id="startQuestBtn">🚀 Начать квест</button>
+                </div>
+                <div id="regError" class="message error hidden">Пожалуйста, введите ваше ФИО.</div>
+                <div class="hint">* Время старта фиксируется автоматически.</div>
+            </form>
+        </div>
+    </div>
+
+    <!-- КВЕСТ -->
+    <div id="questBlock" class="hidden">
+        <div class="header">⚔️ КВЕСТ</div>
+        <div class="step" id="stepCounter">1 / 3</div>
+
+        <div id="moderatorBlock" class="moder-card">
+            <h2 id="moderName">Загрузка...</h2>
+            <p id="moderDesc">Описание личности</p>
+            <div id="moderImageContainer"></div>
+        </div>
+
+        <div class="input-area">
+            <input type="text" id="answerInput" placeholder="Введите кодовую фразу..." autocomplete="off">
+            <button id="submitBtn">⚡ ОТВЕТИТЬ</button>
+        </div>
+
+        <div id="messageBox" class="message hidden"></div>
+
+        <!-- ФИНИШ -->
+        <div id="finishBlock" class="hidden">
+            <div class="finish-box">
+                <span class="big-emoji">🏆</span>
+                <h2>ТЫ СПРАВИЛСЯ!</h2>
+                <p>Ты нашёл всех 3 модераторов!<br>
+                <span style="color: #f0b900;">Молодец!</span></p>
+                <p style="font-size:14px; color:#888;">
+                    Осталось только отправить результат организатору.
+                </p>
+            </div>
+
+            <div class="result-form">
+                <form name="quest-results" method="POST" data-netlify="true" netlify-honeypot="bot-field" id="resultForm">
+                    <input type="hidden" name="form-name" value="quest-results">
+                    <input type="hidden" name="player_name" id="hfPlayerName">
+                    <input type="hidden" name="start_time" id="hfStartTime">
+                    <input type="hidden" name="end_time" id="hfEndTime">
+                    <input type="hidden" name="duration_seconds" id="hfDuration">
+                    <input type="hidden" name="answers" id="hfAnswers">
+                    <input type="hidden" name="task_order" id="hfTaskOrder">
+
+                    <div class="field-row">
+                        <label>Подтвердите ваше ФИО (для отправки):</label>
+                        <input type="text" id="confirmName" placeholder="Введите ваше ФИО" required>
+                    </div>
+                    <button type="submit" id="sendResultBtn">📩 Отправить результат организатору</button>
+                    <div id="formStatus" class="form-status"></div>
+                </form>
+                <!-- Ссылка на рейтинг -->
+                <a href="rating.html" target="_blank" class="rating-link">🏅 Посмотреть рейтинг участников</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ================================================================
+    // 1. СПИСОК ЗАДАНИЙ (3 штуки)
+    // ================================================================
+    const tasks = [
+        { id: 1, name: "Алексей", fact: "Профессия: Аналитик данных. Считает, что Excel — это искусство.", answer: "за мо!", img: null },
+        { id: 2, name: "Марина", fact: "Профессия: HR. Вяжет крючком и знает все сплетни офиса.", answer: "орда!", img: null },
+        { id: 3, name: "Денис", fact: "Профессия: Разработчик. Считает себя душным, но сегодня он в образе пирата!", answer: "победа!", img: "https://picsum.photos/seed/pirate/400/300" }
+    ];
+
+    // ================================================================
+    // 2. КЛЮЧИ
+    // ================================================================
+    const STORAGE_KEY = 'quest_data';
+    const START_TIME_KEY = 'quest_start_time';
+    const ORDER_KEY = 'quest_order';
+
+    // ================================================================
+    // 3. DOM
+    // ================================================================
+    const regBlock = document.getElementById('registrationBlock');
+    const questBlock = document.getElementById('questBlock');
+    const regForm = document.getElementById('registrationForm');
+    const fullNameInput = document.getElementById('fullName');
+    const regError = document.getElementById('regError');
+
+    const stepCounter = document.getElementById('stepCounter');
+    const moderName = document.getElementById('moderName');
+    const moderDesc = document.getElementById('moderDesc');
+    const moderImageContainer = document.getElementById('moderImageContainer');
+    const answerInput = document.getElementById('answerInput');
+    const submitBtn = document.getElementById('submitBtn');
+    const messageBox = document.getElementById('messageBox');
+    const moderatorBlock = document.getElementById('moderatorBlock');
+    const finishBlock = document.getElementById('finishBlock');
+
+    const resultForm = document.getElementById('resultForm');
+    const confirmNameInput = document.getElementById('confirmName');
+    const formStatus = document.getElementById('formStatus');
+
+    // ================================================================
+    // 4. ФУНКЦИЯ ПЕРЕМЕШИВАНИЯ
+    // ================================================================
+    function shuffleArray(arr) {
+        const a = [...arr];
+        for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+    }
+
+    // ================================================================
+    // 5. СОСТОЯНИЕ
+    // ================================================================
+    let state = {
+        playerName: '',
+        taskOrder: [],
+        currentIndex: 0,
+        isFinished: false,
+        answersLog: []
+    };
+
+    // ================================================================
+    // 6. localStorage
+    // ================================================================
+    function loadState() {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+            try {
+                const parsed = JSON.parse(saved);
+                state.playerName = parsed.playerName || '';
+                state.taskOrder = parsed.taskOrder || [];
+                state.currentIndex = parsed.currentIndex || 0;
+                state.isFinished = parsed.isFinished || false;
+                state.answersLog = parsed.answersLog || [];
+            } catch (e) { resetState(); }
+        } else { resetState(); }
+    }
+
+    function saveState() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            playerName: state.playerName,
+            taskOrder: state.taskOrder,
+            currentIndex: state.currentIndex,
+            isFinished: state.isFinished,
+            answersLog: state.answersLog
+        }));
+    }
+
+    function resetState() {
+        state.playerName = '';
+        state.taskOrder = [];
+        state.currentIndex = 0;
+        state.isFinished = false;
+        state.answersLog = [];
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(START_TIME_KEY);
+        localStorage.removeItem(ORDER_KEY);
+    }
+
+    // ================================================================
+    // 7. ПОРЯДОК ЗАДАНИЙ
+    // ================================================================
+    function initTaskOrder() {
+        const savedOrder = localStorage.getItem(ORDER_KEY);
+        if (savedOrder) {
+            try {
+                const parsed = JSON.parse(savedOrder);
+                if (Array.isArray(parsed) && parsed.length === tasks.length) {
+                    const ids = parsed.map(t => t.id);
+                    const allIds = tasks.map(t => t.id);
+                    if (allIds.every(id => ids.includes(id))) {
+                        state.taskOrder = parsed;
+                        return;
+                    }
+                }
+            } catch (e) {}
+        }
+        const shuffled = shuffleArray(tasks);
+        state.taskOrder = shuffled;
+        localStorage.setItem(ORDER_KEY, JSON.stringify(shuffled));
+    }
+
+    // ================================================================
+    // 8. ОТОБРАЖЕНИЕ
+    // ================================================================
+    function getCurrentTask() {
+        if (state.currentIndex < state.taskOrder.length) {
+            return state.taskOrder[state.currentIndex];
+        }
+        return null;
+    }
+
+    function render() {
+        if (state.currentIndex >= state.taskOrder.length) {
+            state.isFinished = true;
+            saveState();
+            finishBlock.classList.remove('hidden');
+            moderatorBlock.classList.add('hidden');
+            document.querySelector('.input-area').classList.add('hidden');
+            stepCounter.textContent = `${tasks.length} / ${tasks.length}`;
+            fillResultForm();
+            return;
+        }
+
+        const task = getCurrentTask();
+        if (task) {
+            moderName.textContent = task.name;
+            moderDesc.textContent = task.fact;
+            stepCounter.textContent = `${state.currentIndex + 1} / ${tasks.length}`;
+            answerInput.value = '';
+            answerInput.disabled = false;
+            submitBtn.disabled = false;
+            messageBox.classList.add('hidden');
+            messageBox.textContent = '';
+            finishBlock.classList.add('hidden');
+            moderatorBlock.classList.remove('hidden');
+            document.querySelector('.input-area').classList.remove('hidden');
+            answerInput.focus();
+
+            moderImageContainer.innerHTML = '';
+            if (task.img) {
+                const img = document.createElement('img');
+                img.src = task.img;
+                img.alt = `Фото ${task.name}`;
+                moderImageContainer.appendChild(img);
+            }
+        } else {
+            state.isFinished = true;
+            saveState();
+            render();
+        }
+    }
+
+    // ================================================================
+    // 9. ОБРАБОТКА ОТВЕТА
+    // ================================================================
+    function handleAnswer() {
+        if (state.isFinished) return;
+
+        const task = getCurrentTask();
+        if (!task) {
+            state.isFinished = true;
+            saveState();
+            render();
+            return;
+        }
+
+        const userAnswer = answerInput.value.trim();
+        if (!userAnswer) {
+            showMessage('Введите ответ!', 'error');
+            return;
+        }
+
+        if (userAnswer.toLowerCase() === task.answer.toLowerCase()) {
+            state.answersLog.push({
+                taskId: task.id,
+                taskName: task.name,
+                answer: userAnswer,
+                correct: true,
+                order: state.currentIndex + 1
+            });
+            state.currentIndex++;
+            saveState();
+            showMessage('✅ Верно! Идём дальше...', 'success');
+            submitBtn.disabled = true;
+            answerInput.disabled = true;
+
+            setTimeout(() => {
+                if (state.currentIndex >= state.taskOrder.length) {
+                    state.isFinished = true;
+                    saveState();
+                    render();
+                } else {
+                    render();
+                }
+            }, 600);
+        } else {
+            state.answersLog.push({
+                taskId: task.id,
+                taskName: task.name,
+                answer: userAnswer,
+                correct: false,
+                order: state.currentIndex + 1
+            });
+            saveState();
+            showMessage('❌ Неверно! Попробуй ещё раз.', 'error');
+            answerInput.value = '';
+            answerInput.focus();
+        }
+    }
+
+    // ================================================================
+    // 10. ВСПОМОГАТЕЛЬНЫЕ
+    // ================================================================
+    function showMessage(text, type = 'info') {
+        messageBox.textContent = text;
+        messageBox.className = `message ${type}`;
+        messageBox.classList.remove('hidden');
+    }
+
+    function getStartTime() {
+        const saved = localStorage.getItem(START_TIME_KEY);
+        if (saved) return parseInt(saved);
+        return null;
+    }
+
+    // ================================================================
+    // 11. ЗАПОЛНЕНИЕ ФОРМЫ
+    // ================================================================
+    function fillResultForm() {
+        const start = getStartTime();
+        const now = Date.now();
+        const duration = start ? Math.floor((now - start) / 1000) : 0;
+
+        document.getElementById('hfPlayerName').value = state.playerName;
+        document.getElementById('hfStartTime').value = start ? new Date(start).toLocaleString() : 'не зафиксировано';
+        document.getElementById('hfEndTime').value = new Date(now).toLocaleString();
+        document.getElementById('hfDuration').value = duration;
+
+        let answersStr = '';
+        state.answersLog.forEach((item) => {
+            answersStr += `(шаг ${item.order}) ${item.taskName}: "${item.answer}" — ${item.correct ? '✅' : '❌'}; `;
+        });
+        document.getElementById('hfAnswers').value = answersStr || 'Нет ответов';
+
+        const orderStr = state.taskOrder.map(t => t.id).join(' → ');
+        document.getElementById('hfTaskOrder').value = orderStr;
+    }
+
+    // ================================================================
+    // 12. ОТПРАВКА ФОРМЫ (двойная: Netlify + Google Sheets)
+    // ================================================================
+    // ВАЖНО: замени URL_ВАШЕГО_СКРИПТА на реальный URL из Apps Script
+    const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw8zQBEbEjgYA5fzLg0qmxfSzuh5Qm1sVWSl9lF-syHK9UfoiwmmTPExs9P7XAuFBolMQ/exec';
+
+    resultForm.addEventListener('submit', function(e) {
+        const confirmName = confirmNameInput.value.trim();
+        if (!confirmName) {
+            e.preventDefault();
+            formStatus.textContent = '❌ Пожалуйста, подтвердите ваше ФИО.';
+            formStatus.className = 'form-status error';
+            return;
+        }
+        if (confirmName !== state.playerName) {
+            e.preventDefault();
+            formStatus.textContent = '❌ ФИО не совпадает с указанным при регистрации!';
+            formStatus.className = 'form-status error';
+            return;
+        }
+
+        // Отправляем в Google Sheets (асинхронно, не блокируя отправку)
+        const payload = {
+            playerName: state.playerName,
+            startTime: document.getElementById('hfStartTime').value,
+            endTime: document.getElementById('hfEndTime').value,
+            duration: document.getElementById('hfDuration').value,
+            taskOrder: document.getElementById('hfTaskOrder').value
+        };
+
+        fetch(GOOGLE_SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors', // важно для отправки на внешний скрипт
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        }).catch(err => console.log('Ошибка отправки в Google Sheets:', err));
+
+        // Отправка в Netlify Forms произойдёт как обычно
+        formStatus.textContent = '⏳ Отправка...';
+        formStatus.className = 'form-status';
+        setTimeout(() => {
+            formStatus.textContent = '✅ Данные отправлены! Спасибо!';
+            formStatus.className = 'form-status success';
+        }, 1500);
+    });
+
+    // ================================================================
+    // 13. РЕГИСТРАЦИЯ
+    // ================================================================
+    regForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const name = fullNameInput.value.trim();
+        if (!name) {
+            regError.classList.remove('hidden');
+            return;
+        }
+        regError.classList.add('hidden');
+        state.playerName = name;
+        localStorage.setItem(START_TIME_KEY, Date.now().toString());
+        initTaskOrder();
+        state.currentIndex = 0;
+        state.isFinished = false;
+        state.answersLog = [];
+        saveState();
+        regBlock.classList.add('hidden');
+        questBlock.classList.remove('hidden');
+        initQuest();
+    });
+
+    // ================================================================
+    // 14. ИНИЦИАЛИЗАЦИЯ
+    // ================================================================
+    function initQuest() {
+        loadState();
+        if (state.taskOrder.length !== tasks.length) {
+            initTaskOrder();
+            state.currentIndex = 0;
+            state.isFinished = false;
+            state.answersLog = [];
+            saveState();
+        }
+        if (state.isFinished) {
+            render();
+            return;
+        }
+        render();
+        submitBtn.onclick = handleAnswer;
+        answerInput.onkeydown = (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                handleAnswer();
+            }
+        };
+    }
+
+    // ================================================================
+    // 15. СБРОС
+    // ================================================================
+    function resetQuest() {
+        if (confirm('Сбросить весь прогресс?')) {
+            resetState();
+            regBlock.classList.remove('hidden');
+            questBlock.classList.add('hidden');
+            fullNameInput.value = '';
+            confirmNameInput.value = '';
+            regError.classList.add('hidden');
+            formStatus.textContent = '';
+            formStatus.className = 'form-status';
+            document.querySelector('.input-area').classList.remove('hidden');
+            moderatorBlock.classList.remove('hidden');
+            finishBlock.classList.add('hidden');
+            document.getElementById('hfPlayerName').value = '';
+            document.getElementById('hfStartTime').value = '';
+            document.getElementById('hfEndTime').value = '';
+            document.getElementById('hfDuration').value = '';
+            document.getElementById('hfAnswers').value = '';
+            document.getElementById('hfTaskOrder').value = '';
+        }
+    }
+
+    // ================================================================
+    // 16. ЗАПУСК
+    // ================================================================
+    const savedState = localStorage.getItem(STORAGE_KEY);
+    if (savedState) {
+        try {
+            const parsed = JSON.parse(savedState);
+            if (parsed.playerName && parsed.taskOrder && parsed.taskOrder.length === tasks.length) {
+                regBlock.classList.add('hidden');
+                questBlock.classList.remove('hidden');
+                initQuest();
+            } else {
+                resetState();
+                regBlock.classList.remove('hidden');
+                questBlock.classList.add('hidden');
+            }
+        } catch (e) {
+            resetState();
+            regBlock.classList.remove('hidden');
+            questBlock.classList.add('hidden');
+        }
+    } else {
+        regBlock.classList.remove('hidden');
+        questBlock.classList.add('hidden');
+    }
+
+    console.log('Для сброса квеста введите resetQuest() в консоли.');
+    window.resetQuest = resetQuest;
+</script>
+
+</body>
+</html>

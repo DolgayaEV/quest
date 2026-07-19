@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Рейтинг участников</title>
+    <style>
+        body { background: #0d0f14; color: #e0e0e0; font-family: 'Courier New', monospace; padding: 20px; }
+        .container { max-width: 900px; margin: 0 auto; }
+        h1 { color: #f0b900; text-align: center; }
+        table { width: 100%; border-collapse: collapse; background: #1a1e26; border-radius: 12px; overflow: hidden; }
+        th { background: #f0b900; color: #0d0f14; padding: 12px; text-align: left; }
+        td { padding: 12px; border-bottom: 1px solid #2a2f3a; }
+        tr:hover { background: #2a2f3a; }
+        .rank { font-weight: bold; color: #f0b900; }
+        .gold { color: gold; }
+        .silver { color: silver; }
+        .bronze { color: #cd7f32; }
+        .loading { text-align: center; font-size: 20px; margin-top: 50px; }
+        .error { color: #ff6b6b; text-align: center; margin-top: 30px; }
+        .back-link { display: block; text-align: center; margin-top: 20px; color: #f0b900; text-decoration: underline; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏅 Рейтинг участников</h1>
+        <div id="tableContainer">
+            <div class="loading">Загрузка данных...</div>
+        </div>
+        <a href="index.html" class="back-link">⬅ Вернуться к квесту</a>
+    </div>
+
+    <script>
+        // Замените на ваш URL JSON из Google Sheets
+        const SHEET_JSON_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRhoOao7xVOKram7MMe87HQA4S7ow7TU4zrSZS8s-GkcKIRIneSEKOpzxPUzc4wIyfll8nNlbto5VDw/gviz/tq?tqx=out:json&gid=0;
+
+        async function loadRating() {
+            try {
+                const response = await fetch(SHEET_JSON_URL);
+                if (!response.ok) throw new Error('Не удалось загрузить данные');
+                const text = await response.text();
+                // Google возвращает JSON с префиксом /*O_o*/ и потом функцию
+                const json = JSON.parse(text.substring(text.indexOf('{'), text.lastIndexOf('}') + 1));
+                const rows = json.table.rows;
+                if (rows.length === 0) {
+                    document.getElementById('tableContainer').innerHTML = '<p class="error">Пока нет участников.</p>';
+                    return;
+                }
+
+                // Парсим данные, пропуская заголовок (первая строка)
+                const data = [];
+                for (let i = 1; i < rows.length; i++) {
+                    const row = rows[i];
+                    const playerName = row.c[0]?.v || '—';
+                    const startTime = row.c[1]?.v || '—';
+                    const endTime = row.c[2]?.v || '—';
+                    const duration = parseInt(row.c[3]?.v) || 0;
+                    const taskOrder = row.c[4]?.v || '—';
+                    data.push({ playerName, startTime, endTime, duration, taskOrder });
+                }
+
+                // Сортируем по длительности (быстрее — сверху)
+                data.sort((a, b) => a.duration - b.duration);
+
+                // Строим таблицу
+                let html = `<table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>ФИО</th>
+                            <th>Время старта</th>
+                            <th>Время финиша</th>
+                            <th>Длительность (сек)</th>
+                            <th>Порядок заданий</th>
+                        </tr>
+                    </thead>
+                    <tbody>`;
+                data.forEach((item, index) => {
+                    let medal = '';
+                    if (index === 0) medal = '🥇';
+                    else if (index === 1) medal = '🥈';
+                    else if (index === 2) medal = '🥉';
+                    html += `<tr>
+                        <td class="rank">${index + 1} ${medal}</td>
+                        <td>${item.playerName}</td>
+                        <td>${item.startTime}</td>
+                        <td>${item.endTime}</td>
+                        <td>${item.duration}</td>
+                        <td>${item.taskOrder}</td>
+                    </tr>`;
+                });
+                html += `</tbody></table>`;
+                document.getElementById('tableContainer').innerHTML = html;
+            } catch (err) {
+                document.getElementById('tableContainer').innerHTML = `<div class="error">Ошибка загрузки рейтинга: ${err.message}</div>`;
+                console.error(err);
+            }
+        }
+
+        loadRating();
+    </script>
+</body>
+</html>
