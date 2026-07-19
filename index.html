@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Квест: Найди модераторов</title>
     <style>
-        /* ... все стили как раньше, но я добавлю ссылку на рейтинг в финише ... */
         * { box-sizing: border-box; }
         body {
             font-family: 'Courier New', monospace;
@@ -272,8 +271,8 @@
             </div>
 
             <div class="result-form">
-                <form name="quest-results" method="POST" data-netlify="true" netlify-honeypot="bot-field" id="resultForm">
-                    <input type="hidden" name="form-name" value="quest-results">
+                <form id="resultForm">
+                    <!-- Скрытые поля с данными -->
                     <input type="hidden" name="player_name" id="hfPlayerName">
                     <input type="hidden" name="start_time" id="hfStartTime">
                     <input type="hidden" name="end_time" id="hfEndTime">
@@ -288,7 +287,6 @@
                     <button type="submit" id="sendResultBtn">📩 Отправить результат организатору</button>
                     <div id="formStatus" class="form-status"></div>
                 </form>
-                <!-- Ссылка на рейтинг -->
                 <a href="rating.html" target="_blank" class="rating-link">🏅 Посмотреть рейтинг участников</a>
             </div>
         </div>
@@ -297,7 +295,7 @@
 
 <script>
     // ================================================================
-    // 1. СПИСОК ЗАДАНИЙ (3 штуки)
+    // 1. СПИСОК ЗАДАНИЙ (3 штуки) с разными ответами
     // ================================================================
     const tasks = [
         { id: 1, name: "Алексей", fact: "Профессия: Аналитик данных. Считает, что Excel — это искусство.", answer: "за мо!", img: null },
@@ -306,21 +304,20 @@
     ];
 
     // ================================================================
-    // 2. КЛЮЧИ
+    // 2. КЛЮЧИ ДЛЯ localStorage
     // ================================================================
     const STORAGE_KEY = 'quest_data';
     const START_TIME_KEY = 'quest_start_time';
     const ORDER_KEY = 'quest_order';
 
     // ================================================================
-    // 3. DOM
+    // 3. DOM-ЭЛЕМЕНТЫ
     // ================================================================
     const regBlock = document.getElementById('registrationBlock');
     const questBlock = document.getElementById('questBlock');
     const regForm = document.getElementById('registrationForm');
     const fullNameInput = document.getElementById('fullName');
     const regError = document.getElementById('regError');
-
     const stepCounter = document.getElementById('stepCounter');
     const moderName = document.getElementById('moderName');
     const moderDesc = document.getElementById('moderDesc');
@@ -330,13 +327,12 @@
     const messageBox = document.getElementById('messageBox');
     const moderatorBlock = document.getElementById('moderatorBlock');
     const finishBlock = document.getElementById('finishBlock');
-
     const resultForm = document.getElementById('resultForm');
     const confirmNameInput = document.getElementById('confirmName');
     const formStatus = document.getElementById('formStatus');
 
     // ================================================================
-    // 4. ФУНКЦИЯ ПЕРЕМЕШИВАНИЯ
+    // 4. ПЕРЕМЕШИВАНИЕ МАССИВА
     // ================================================================
     function shuffleArray(arr) {
         const a = [...arr];
@@ -348,7 +344,7 @@
     }
 
     // ================================================================
-    // 5. СОСТОЯНИЕ
+    // 5. СОСТОЯНИЕ ИГРЫ
     // ================================================================
     let state = {
         playerName: '',
@@ -359,7 +355,7 @@
     };
 
     // ================================================================
-    // 6. localStorage
+    // 6. РАБОТА С localStorage
     // ================================================================
     function loadState() {
         const saved = localStorage.getItem(STORAGE_KEY);
@@ -374,7 +370,6 @@
             } catch (e) { resetState(); }
         } else { resetState(); }
     }
-
     function saveState() {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
             playerName: state.playerName,
@@ -384,7 +379,6 @@
             answersLog: state.answersLog
         }));
     }
-
     function resetState() {
         state.playerName = '';
         state.taskOrder = [];
@@ -397,7 +391,7 @@
     }
 
     // ================================================================
-    // 7. ПОРЯДОК ЗАДАНИЙ
+    // 7. ПОРЯДОК ЗАДАНИЙ (случайный)
     // ================================================================
     function initTaskOrder() {
         const savedOrder = localStorage.getItem(ORDER_KEY);
@@ -420,7 +414,7 @@
     }
 
     // ================================================================
-    // 8. ОТОБРАЖЕНИЕ
+    // 8. ОТОБРАЖЕНИЕ ТЕКУЩЕГО ЗАДАНИЯ
     // ================================================================
     function getCurrentTask() {
         if (state.currentIndex < state.taskOrder.length) {
@@ -536,15 +530,13 @@
         messageBox.className = `message ${type}`;
         messageBox.classList.remove('hidden');
     }
-
     function getStartTime() {
         const saved = localStorage.getItem(START_TIME_KEY);
-        if (saved) return parseInt(saved);
-        return null;
+        return saved ? parseInt(saved) : null;
     }
 
     // ================================================================
-    // 11. ЗАПОЛНЕНИЕ ФОРМЫ
+    // 11. ЗАПОЛНЕНИЕ СКРЫТЫХ ПОЛЕЙ ФОРМЫ
     // ================================================================
     function fillResultForm() {
         const start = getStartTime();
@@ -567,49 +559,54 @@
     }
 
     // ================================================================
-    // 12. ОТПРАВКА ФОРМЫ (двойная: Netlify + Google Sheets)
+    // 12. ОТПРАВКА РЕЗУЛЬТАТОВ (fetch – без перезагрузки страницы)
     // ================================================================
-    // ВАЖНО: замени URL_ВАШЕГО_СКРИПТА на реальный URL из Apps Script
-    const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw8zQBEbEjgYA5fzLg0qmxfSzuh5Qm1sVWSl9lF-syHK9UfoiwmmTPExs9P7XAuFBolMQ/exec';
+    // !!! ЗАМЕНИТЕ НА РЕАЛЬНЫЙ URL ВАШЕГО ВЕБ-ПРИЛОЖЕНИЯ !!!
+    const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzktgudUxo-Qd8WaVrt5WNyQF9rYg-Fb8arnL2DZNSigVG_mo5MZQPfnu4HdvyRwziWug/exec';
 
     resultForm.addEventListener('submit', function(e) {
+        e.preventDefault(); // отменяем стандартную отправку
+
         const confirmName = confirmNameInput.value.trim();
         if (!confirmName) {
-            e.preventDefault();
             formStatus.textContent = '❌ Пожалуйста, подтвердите ваше ФИО.';
             formStatus.className = 'form-status error';
             return;
         }
         if (confirmName !== state.playerName) {
-            e.preventDefault();
             formStatus.textContent = '❌ ФИО не совпадает с указанным при регистрации!';
             formStatus.className = 'form-status error';
             return;
         }
 
-        // Отправляем в Google Sheets (асинхронно, не блокируя отправку)
+        // Собираем данные
         const payload = {
             playerName: state.playerName,
             startTime: document.getElementById('hfStartTime').value,
             endTime: document.getElementById('hfEndTime').value,
             duration: document.getElementById('hfDuration').value,
-            taskOrder: document.getElementById('hfTaskOrder').value
+            taskOrder: document.getElementById('hfTaskOrder').value,
+            answers: document.getElementById('hfAnswers').value
         };
 
+        // Отправка на Google Apps Script
         fetch(GOOGLE_SCRIPT_URL, {
             method: 'POST',
-            mode: 'no-cors', // важно для отправки на внешний скрипт
+            mode: 'no-cors', // важно для отправки на внешний сервер
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
-        }).catch(err => console.log('Ошибка отправки в Google Sheets:', err));
-
-        // Отправка в Netlify Forms произойдёт как обычно
-        formStatus.textContent = '⏳ Отправка...';
-        formStatus.className = 'form-status';
-        setTimeout(() => {
-            formStatus.textContent = '✅ Данные отправлены! Спасибо!';
+        })
+        .then(response => {
+            // Так как режим no-cors, мы не можем прочитать ответ, но отправка происходит
+            formStatus.textContent = '✅ Данные успешно отправлены! Спасибо!';
             formStatus.className = 'form-status success';
-        }, 1500);
+            document.getElementById('sendResultBtn').disabled = true;
+        })
+        .catch(err => {
+            formStatus.textContent = '❌ Ошибка отправки. Попробуйте позже.';
+            formStatus.className = 'form-status error';
+            console.error(err);
+        });
     });
 
     // ================================================================
@@ -636,7 +633,7 @@
     });
 
     // ================================================================
-    // 14. ИНИЦИАЛИЗАЦИЯ
+    // 14. ИНИЦИАЛИЗАЦИЯ КВЕСТА
     // ================================================================
     function initQuest() {
         loadState();
@@ -662,7 +659,7 @@
     }
 
     // ================================================================
-    // 15. СБРОС
+    // 15. СБРОС (для тестирования)
     // ================================================================
     function resetQuest() {
         if (confirm('Сбросить весь прогресс?')) {
@@ -677,17 +674,11 @@
             document.querySelector('.input-area').classList.remove('hidden');
             moderatorBlock.classList.remove('hidden');
             finishBlock.classList.add('hidden');
-            document.getElementById('hfPlayerName').value = '';
-            document.getElementById('hfStartTime').value = '';
-            document.getElementById('hfEndTime').value = '';
-            document.getElementById('hfDuration').value = '';
-            document.getElementById('hfAnswers').value = '';
-            document.getElementById('hfTaskOrder').value = '';
         }
     }
 
     // ================================================================
-    // 16. ЗАПУСК
+    // 16. ЗАПУСК ПРИ ЗАГРУЗКЕ СТРАНИЦЫ
     // ================================================================
     const savedState = localStorage.getItem(STORAGE_KEY);
     if (savedState) {
@@ -712,8 +703,8 @@
         questBlock.classList.add('hidden');
     }
 
-    console.log('Для сброса квеста введите resetQuest() в консоли.');
     window.resetQuest = resetQuest;
+    console.log('Для сброса введите resetQuest() в консоли.');
 </script>
 
 </body>
